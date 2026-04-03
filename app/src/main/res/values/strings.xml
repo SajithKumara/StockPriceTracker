@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Price Tracker App</string>
+    <string name="market_overview_title">Market Overview</string>
+    <string name="market_overview_subtitle">Track price movement and open a symbol for more details.</string>
+    <string name="market_list_load_more">Load %1$d More Symbols</string>
+    <string name="market_detail_title">Symbol Detail</string>
+    <string name="market_detail_placeholder">Detail screen will be implemented next.</string>
+    <string name="market_detail_back">Back</string>
+    <string name="market_detail_price_label">Current price</string>
+    <string name="market_detail_change_label">Daily change</string>
 </resources>
