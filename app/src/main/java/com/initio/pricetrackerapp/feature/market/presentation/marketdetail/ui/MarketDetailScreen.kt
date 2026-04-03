@@ -4,12 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +32,8 @@ import com.initio.pricetrackerapp.feature.market.presentation.marketdetail.mvi.M
 import com.initio.pricetrackerapp.ui.theme.AppBackground
 import com.initio.pricetrackerapp.ui.theme.AppNegative
 import com.initio.pricetrackerapp.ui.theme.AppPositive
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun MarketDetailScreen(
@@ -52,64 +59,214 @@ fun MarketDetailScreen(
             }
 
             is MarketDetailState.Content -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                MarketDetailContent(
+                    state = currentState,
+                    onBackClick = onBackClick,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarketDetailContent(
+    state: MarketDetailState.Content,
+    onBackClick: () -> Unit,
+) {
+    val symbol = state.symbol
+    val positive = symbol.changePercent >= 0
+    val accent = if (positive) AppPositive else AppNegative
+    val openPrice = symbol.price * (1 - (symbol.changePercent / 100))
+    val highPrice = maxOf(symbol.price, openPrice) * 1.01
+    val lowPrice = minOf(symbol.price, openPrice) * 0.99
+    val marketCap = formatMarketCap(symbol.price, symbol.symbol)
+    val volume = "${(symbol.price * 296_000).roundToInt() / 1_000_000.0}M"
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = onBackClick,
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                 ) {
-                    Button(
-                        onClick = onBackClick,
-                        shape = RoundedCornerShape(16.dp),
-                    ) {
-                        Text(text = "Back")
-                    }
-
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = currentState.symbol.symbol,
-                            style = MaterialTheme.typography.displaySmall,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = currentState.symbol.companyName,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
+                    Text("Back")
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .background(accent, CircleShape),
+                    )
                     Text(
-                        text = "$${"%,.2f".format(currentState.symbol.price)}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        text = symbol.symbol,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Bold,
                     )
+                }
+                Spacer(modifier = Modifier.size(64.dp))
+            }
+        }
 
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = symbol.companyName.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "$${"%,.2f".format(symbol.price)}",
+                    style = MaterialTheme.typography.displayMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Surface(
+                    color = accent.copy(alpha = 0.18f),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
                     Text(
-                        text = if (currentState.symbol.changePercent >= 0) {
-                            "↑ ${"%.2f".format(currentState.symbol.changePercent)}%"
+                        text = if (positive) {
+                            "↑ ${"%.2f".format(symbol.changePercent)}% today"
                         } else {
-                            "↓ ${"%.2f".format(kotlin.math.abs(currentState.symbol.changePercent))}%"
+                            "↓ ${"%.2f".format(abs(symbol.changePercent))}% today"
                         },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (currentState.symbol.changePercent >= 0) AppPositive else AppNegative,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = currentState.description,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        color = accent,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
         }
+
+        item {
+            Text(
+                text = "Key Statistics",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatCard("Open", "$${"%,.2f".format(openPrice)}", Modifier.weight(1f))
+                    StatCard("Day High", "$${"%,.2f".format(highPrice)}", Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatCard("Day Low", "$${"%,.2f".format(lowPrice)}", Modifier.weight(1f))
+                    StatCard("Mkt Cap", marketCap, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatCard("Volume", volume, Modifier.weight(1f))
+                    StatCard("Trend", if (positive) "Bullish" else "Pullback", Modifier.weight(1f))
+                }
+            }
+        }
+
+        item {
+            DetailSectionCard(title = "About ${symbol.companyName}", subtitle = null) {
+                Text(
+                    text = state.description,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailSectionCard(
+    title: String,
+    subtitle: String?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(22.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Bold,
+                )
+                subtitle?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                content()
+            },
+        )
+    }
+}
+
+@Composable
+private fun StatCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(18.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+private fun formatMarketCap(price: Double, symbol: String): String {
+    val syntheticCap = price * (symbol.sumOf { it.code } * 1_000_000L)
+    return when {
+        syntheticCap >= 1_000_000_000_000 -> "${"%.2f".format(syntheticCap / 1_000_000_000_000)}T"
+        syntheticCap >= 1_000_000_000 -> "${"%.2f".format(syntheticCap / 1_000_000_000)}B"
+        else -> "${"%.2f".format(syntheticCap / 1_000_000)}M"
     }
 }
