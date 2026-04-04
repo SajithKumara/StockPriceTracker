@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.initio.pricetrackerapp.feature.market.presentation.marketdetail.mvi.MarketDetailState
-import com.initio.pricetrackerapp.ui.theme.AppBackground
 import com.initio.pricetrackerapp.ui.theme.AppNegative
 import com.initio.pricetrackerapp.ui.theme.AppPositive
 import kotlin.math.abs
@@ -51,8 +50,8 @@ fun MarketDetailScreen(
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground),
-        color = AppBackground,
+            .background(MaterialTheme.colorScheme.background),
+        color = MaterialTheme.colorScheme.background,
     ) {
         when (val currentState = state) {
             MarketDetailState.Loading -> {

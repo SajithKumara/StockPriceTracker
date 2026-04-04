@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -42,12 +41,8 @@ import com.initio.pricetrackerapp.feature.market.domain.model.MarketTickerModel
 import com.initio.pricetrackerapp.feature.market.presentation.marketlist.mvi.MarketListEvent
 import com.initio.pricetrackerapp.feature.market.presentation.marketlist.mvi.MarketListIntent
 import com.initio.pricetrackerapp.feature.market.presentation.marketlist.mvi.MarketListState
-import com.initio.pricetrackerapp.ui.theme.AppAccent
-import com.initio.pricetrackerapp.ui.theme.AppBackground
 import com.initio.pricetrackerapp.ui.theme.AppNegative
-import com.initio.pricetrackerapp.ui.theme.AppNegativeContainer
 import com.initio.pricetrackerapp.ui.theme.AppPositive
-import com.initio.pricetrackerapp.ui.theme.AppPositiveContainer
 import kotlinx.coroutines.delay
 
 @Composable
@@ -68,7 +63,7 @@ fun MarketListScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(AppBackground),
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
@@ -105,7 +100,7 @@ private fun MarketListContent(
         modifier = Modifier
             .fillMaxSize()
             .testTag("feed_screen"),
-        color = AppBackground,
+        color = MaterialTheme.colorScheme.background,
     ) {
         LazyColumn(
             modifier = Modifier
@@ -160,7 +155,7 @@ private fun MarketListContent(
                             .clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
-                        color = AppAccent,
+                        color = MaterialTheme.colorScheme.primary,
                         fontFamily = FontFamily.Monospace,
                         style = MaterialTheme.typography.labelLarge,
                     )
@@ -183,7 +178,7 @@ private fun ConnectionStatusLabel(
 ) {
     val color = when (status) {
         MarketConnectionStatus.CONNECTED -> AppPositive
-        MarketConnectionStatus.CONNECTING -> AppAccent
+        MarketConnectionStatus.CONNECTING -> MaterialTheme.colorScheme.primary
         MarketConnectionStatus.DISCONNECTED -> AppNegative
     }
     val label = when (status) {
@@ -215,7 +210,11 @@ private fun MarketTickerCard(
     onClick: () -> Unit,
 ) {
     val isPositive = symbol.changePercent >= 0
-    val changeContainer = if (isPositive) AppPositiveContainer else AppNegativeContainer
+    val changeContainer = if (isPositive) {
+        AppPositive.copy(alpha = 0.12f)
+    } else {
+        AppNegative.copy(alpha = 0.12f)
+    }
     val changeText = if (isPositive) AppPositive else AppNegative
     val defaultPriceColor = MaterialTheme.colorScheme.onSurface
     var previousPrice by remember(symbol.symbol) { mutableStateOf<Double?>(null) }
