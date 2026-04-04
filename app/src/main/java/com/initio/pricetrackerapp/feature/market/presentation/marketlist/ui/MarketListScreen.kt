@@ -21,11 +21,16 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +47,7 @@ import com.initio.pricetrackerapp.ui.theme.AppNegative
 import com.initio.pricetrackerapp.ui.theme.AppNegativeContainer
 import com.initio.pricetrackerapp.ui.theme.AppPositive
 import com.initio.pricetrackerapp.ui.theme.AppPositiveContainer
+import kotlinx.coroutines.delay
 
 @Composable
 fun MarketListScreen(
@@ -201,6 +207,25 @@ private fun MarketTickerCard(
     val isPositive = symbol.changePercent >= 0
     val changeContainer = if (isPositive) AppPositiveContainer else AppNegativeContainer
     val changeText = if (isPositive) AppPositive else AppNegative
+    val defaultPriceColor = MaterialTheme.colorScheme.onSurface
+    var previousPrice by remember(symbol.symbol) { mutableStateOf<Double?>(null) }
+    var priceColor by remember(symbol.symbol) { mutableStateOf(defaultPriceColor) }
+
+    LaunchedEffect(symbol.price) {
+        val oldPrice = previousPrice
+        if (oldPrice != null) {
+            priceColor = when {
+                symbol.price > oldPrice -> AppPositive
+                symbol.price < oldPrice -> AppNegative
+                else -> defaultPriceColor
+            }
+            if (priceColor != defaultPriceColor) {
+                delay(1_000)
+                priceColor = defaultPriceColor
+            }
+        }
+        previousPrice = symbol.price
+    }
 
     Row(
         modifier = Modifier
@@ -237,7 +262,7 @@ private fun MarketTickerCard(
             Text(
                 text = "$${"%,.2f".format(symbol.price)}",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = priceColor,
                 fontWeight = FontWeight.Bold,
             )
             Box(

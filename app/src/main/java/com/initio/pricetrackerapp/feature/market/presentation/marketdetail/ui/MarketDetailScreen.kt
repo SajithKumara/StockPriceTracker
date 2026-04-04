@@ -22,8 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +38,7 @@ import com.initio.pricetrackerapp.ui.theme.AppNegative
 import com.initio.pricetrackerapp.ui.theme.AppPositive
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 @Composable
 fun MarketDetailScreen(
@@ -76,11 +81,30 @@ private fun MarketDetailContent(
     val symbol = state.symbol
     val positive = symbol.changePercent >= 0
     val accent = if (positive) AppPositive else AppNegative
+    val defaultPriceColor = MaterialTheme.colorScheme.onBackground
+    var previousPrice by remember(symbol.symbol) { mutableStateOf<Double?>(null) }
+    var priceColor by remember(symbol.symbol) { mutableStateOf(defaultPriceColor) }
     val openPrice = symbol.price * (1 - (symbol.changePercent / 100))
     val highPrice = maxOf(symbol.price, openPrice) * 1.01
     val lowPrice = minOf(symbol.price, openPrice) * 0.99
     val marketCap = formatMarketCap(symbol.price, symbol.symbol)
     val volume = "${(symbol.price * 296_000).roundToInt() / 1_000_000.0}M"
+
+    LaunchedEffect(symbol.price) {
+        val oldPrice = previousPrice
+        if (oldPrice != null) {
+            priceColor = when {
+                symbol.price > oldPrice -> AppPositive
+                symbol.price < oldPrice -> AppNegative
+                else -> defaultPriceColor
+            }
+            if (priceColor != defaultPriceColor) {
+                delay(1_000)
+                priceColor = defaultPriceColor
+            }
+        }
+        previousPrice = symbol.price
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -136,7 +160,7 @@ private fun MarketDetailContent(
                 Text(
                     text = "$${"%,.2f".format(symbol.price)}",
                     style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = priceColor,
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Surface(
