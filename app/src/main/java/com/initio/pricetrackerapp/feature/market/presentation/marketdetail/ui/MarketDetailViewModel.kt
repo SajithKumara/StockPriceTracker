@@ -21,7 +21,8 @@ class MarketDetailViewModel @Inject constructor(
     private val _state = MutableStateFlow<MarketDetailState>(MarketDetailState.Loading)
     val state = _state.asStateFlow()
 
-    private val symbol: String = savedStateHandle.toRoute<MarketDetailDestination>().symbol
+    private val symbol: String = savedStateHandle["symbol"]
+        ?: savedStateHandle.toRoute<MarketDetailDestination>().symbol
 
     init {
         viewModelScope.launch {

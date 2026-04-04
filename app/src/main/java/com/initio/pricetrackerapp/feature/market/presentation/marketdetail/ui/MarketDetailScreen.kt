@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.initio.pricetrackerapp.feature.market.presentation.marketdetail.mvi.MarketDetailState
@@ -109,7 +110,8 @@ private fun MarketDetailContent(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .testTag("detail_screen"),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -121,6 +123,7 @@ private fun MarketDetailContent(
             ) {
                 Button(
                     onClick = onBackClick,
+                    modifier = Modifier.testTag("detail_back"),
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                 ) {
@@ -137,6 +140,7 @@ private fun MarketDetailContent(
                     )
                     Text(
                         text = symbol.symbol,
+                        modifier = Modifier.testTag("detail_title"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.Bold,
@@ -159,6 +163,7 @@ private fun MarketDetailContent(
                 )
                 Text(
                     text = "$${"%,.2f".format(symbol.price)}",
+                    modifier = Modifier.testTag("detail_price"),
                     style = MaterialTheme.typography.displayMedium,
                     color = priceColor,
                     fontWeight = FontWeight.ExtraBold,
@@ -211,6 +216,7 @@ private fun MarketDetailContent(
         item {
             DetailSectionCard(title = "About ${symbol.companyName}", subtitle = null) {
                 Text(
+                    modifier = Modifier.testTag("detail_about_text"),
                     text = state.description,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,

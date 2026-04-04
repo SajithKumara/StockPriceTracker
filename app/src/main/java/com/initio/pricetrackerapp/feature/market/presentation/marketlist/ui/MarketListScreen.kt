@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,18 +102,24 @@ private fun MarketListContent(
     onToggleFeedClick: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("feed_screen"),
         color = AppBackground,
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding(),
+                .statusBarsPadding()
+                .testTag("feed_list"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
+            // Stable entry point for Compose UI tests.
+            // Keeps tests focused on behavior instead of tree structure.
+            userScrollEnabled = true,
         ) {
             item {
-                Column {
+                Column(modifier = Modifier.testTag("feed_header")) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -121,6 +128,7 @@ private fun MarketListContent(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 text = "Market Overview",
+                                modifier = Modifier.testTag("feed_title"),
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 fontWeight = FontWeight.Bold,
@@ -129,6 +137,7 @@ private fun MarketListContent(
                         }
                         OutlinedButton(
                             onClick = onToggleFeedClick,
+                            modifier = Modifier.testTag("feed_toggle"),
                             shape = RoundedCornerShape(14.dp),
                         ) {
                             Text(
@@ -146,13 +155,14 @@ private fun MarketListContent(
                     Spacer(modifier = Modifier.padding(top = 14.dp))
                     Text(
                         text = state.socketBaseUrl,
-                        color = AppAccent,
-                        fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier
+                            .testTag("feed_socket_url")
                             .clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
+                        color = AppAccent,
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
             }
@@ -230,6 +240,7 @@ private fun MarketTickerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag("symbol_card_${symbol.symbol}")
             .clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
@@ -261,6 +272,7 @@ private fun MarketTickerCard(
         ) {
             Text(
                 text = "$${"%,.2f".format(symbol.price)}",
+                modifier = Modifier.testTag("symbol_price_${symbol.symbol}"),
                 style = MaterialTheme.typography.titleMedium,
                 color = priceColor,
                 fontWeight = FontWeight.Bold,
