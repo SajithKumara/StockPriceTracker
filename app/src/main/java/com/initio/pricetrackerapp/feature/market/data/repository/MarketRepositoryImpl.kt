@@ -54,10 +54,11 @@ class MarketRepositoryImpl @Inject constructor(
             session = webSocketDataSource.connect(
                 onOpen = {
                     connectionStatusFlow.value = MarketConnectionStatus.CONNECTED
-                    session?.send(webSocketDataSource.buildPayload(symbolsFlow.value))
                 },
-                onMessage = { symbols ->
-                    symbolsFlow.value = symbols.sortedByDescending { it.price }
+                onMessage = { symbol ->
+                    symbolsFlow.value = symbolsFlow.value
+                        .map { current -> if (current.symbol == symbol.symbol) symbol else current }
+                        .sortedByDescending { it.price }
                 },
                 onFailure = {
                     connectionStatusFlow.value = MarketConnectionStatus.DISCONNECTED
@@ -66,8 +67,10 @@ class MarketRepositoryImpl @Inject constructor(
 
             while (isActive && feedRunningFlow.value) {
                 delay(AppSocketConfig.marketSocket.updateIntervalMillis)
-                val nextSymbols = webSocketDataSource.updateSymbols(symbolsFlow.value)
-                session?.send(webSocketDataSource.buildPayload(nextSymbols))
+                symbolsFlow.value.forEach { currentSymbol ->
+                    val nextSymbol = webSocketDataSource.updateSymbol(currentSymbol)
+                    session?.send(webSocketDataSource.buildPayload(nextSymbol))
+                }
             }
         }
     }

@@ -13,7 +13,7 @@ class MarketWebSocketDataSource @Inject constructor(
 ) {
     fun connect(
         onOpen: () -> Unit,
-        onMessage: (List<MarketTickerModel>) -> Unit,
+        onMessage: (MarketTickerModel) -> Unit,
         onFailure: (Throwable) -> Unit,
     ): WebSocketSession {
         return webSocketClient.open(
@@ -28,47 +28,39 @@ class MarketWebSocketDataSource @Inject constructor(
 
     fun seedSymbols(): List<MarketTickerModel> = baseSymbols()
 
-    fun buildPayload(symbols: List<MarketTickerModel>): String {
-        return symbols.joinToString(separator = ";") { symbol ->
-            listOf(
-                symbol.symbol,
-                symbol.companyName,
-                "%.2f".format(symbol.price),
-                "%.2f".format(symbol.changePercent),
-            ).joinToString(separator = "|")
-        }
+    fun buildPayload(symbol: MarketTickerModel): String {
+        return listOf(
+            symbol.symbol,
+            symbol.companyName,
+            "%.2f".format(symbol.price),
+            "%.2f".format(symbol.changePercent),
+        ).joinToString(separator = "|")
     }
 
-    fun updateSymbols(current: List<MarketTickerModel>): List<MarketTickerModel> {
-        return current.map { symbol ->
-            val priceDeltaPercent = Random.nextDouble(-0.018, 0.018)
-            val updatedPrice = max(1.0, symbol.price * (1 + priceDeltaPercent))
-            val updatedChange = (symbol.changePercent + priceDeltaPercent * 100)
-                .coerceIn(-9.99, 9.99)
+    fun updateSymbol(current: MarketTickerModel): MarketTickerModel {
+        val priceDeltaPercent = Random.nextDouble(-0.018, 0.018)
+        val updatedPrice = max(1.0, current.price * (1 + priceDeltaPercent))
+        val updatedChange = (current.changePercent + priceDeltaPercent * 100)
+            .coerceIn(-9.99, 9.99)
 
-            symbol.copy(
-                price = updatedPrice,
-                changePercent = updatedChange,
-            )
-        }
+        return current.copy(
+            price = updatedPrice,
+            changePercent = updatedChange,
+        )
     }
 
-    private fun parsePayload(payload: String): List<MarketTickerModel>? {
+    private fun parsePayload(payload: String): MarketTickerModel? {
         if (payload.isBlank()) return null
-        return payload.split(";")
-            .mapNotNull { row ->
-                val parts = row.split("|")
-                if (parts.size != 4) return@mapNotNull null
-                val price = parts[2].toDoubleOrNull() ?: return@mapNotNull null
-                val changePercent = parts[3].toDoubleOrNull() ?: return@mapNotNull null
-                MarketTickerModel(
-                    symbol = parts[0],
-                    companyName = parts[1],
-                    price = price,
-                    changePercent = changePercent,
-                )
-            }
-            .ifEmpty { null }
+        val parts = payload.split("|")
+        if (parts.size != 4) return null
+        val price = parts[2].toDoubleOrNull() ?: return null
+        val changePercent = parts[3].toDoubleOrNull() ?: return null
+        return MarketTickerModel(
+            symbol = parts[0],
+            companyName = parts[1],
+            price = price,
+            changePercent = changePercent,
+        )
     }
 
     private fun baseSymbols(): List<MarketTickerModel> {

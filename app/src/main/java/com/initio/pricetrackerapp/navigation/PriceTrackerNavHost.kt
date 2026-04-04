@@ -32,8 +32,6 @@ fun PriceTrackerNavHost(
         }
 
         composable<MarketDetailDestination> { backStackEntry ->
-            val destination = backStackEntry.toRoute<MarketDetailDestination>()
-            backStackEntry.savedStateHandle["symbol"] = destination.symbol
             val viewModel = hiltViewModel<com.initio.pricetrackerapp.feature.market.presentation.marketdetail.ui.MarketDetailViewModel>(
                 backStackEntry,
             )

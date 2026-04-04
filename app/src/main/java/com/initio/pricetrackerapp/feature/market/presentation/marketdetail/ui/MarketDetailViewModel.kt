@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.initio.pricetrackerapp.feature.market.domain.usecase.GetMarketSymbolUseCase
 import com.initio.pricetrackerapp.feature.market.presentation.marketdetail.mvi.MarketDetailState
+import com.initio.pricetrackerapp.navigation.MarketDetailDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
+import androidx.navigation.toRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -19,7 +21,7 @@ class MarketDetailViewModel @Inject constructor(
     private val _state = MutableStateFlow<MarketDetailState>(MarketDetailState.Loading)
     val state = _state.asStateFlow()
 
-    private val symbol: String = savedStateHandle.get<String>("symbol").orEmpty()
+    private val symbol: String = savedStateHandle.toRoute<MarketDetailDestination>().symbol
 
     init {
         viewModelScope.launch {
