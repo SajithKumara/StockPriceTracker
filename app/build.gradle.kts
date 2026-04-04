@@ -27,19 +27,16 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            buildConfigField("String", "API_BASE_URL", "\"https://dev-api.example.com/\"")
             buildConfigField("String", "WS_BASE_URL", "\"wss://ws.postman-echo.com/raw\"")
         }
         create("qa") {
             dimension = "environment"
             applicationIdSuffix = ".qa"
             versionNameSuffix = "-qa"
-            buildConfigField("String", "API_BASE_URL", "\"https://qa-api.example.com/\"")
             buildConfigField("String", "WS_BASE_URL", "\"wss://ws.postman-echo.com/raw\"")
         }
         create("prod") {
             dimension = "environment"
-            buildConfigField("String", "API_BASE_URL", "\"https://api.example.com/\"")
             buildConfigField("String", "WS_BASE_URL", "\"wss://ws.postman-echo.com/raw\"")
         }
     }
